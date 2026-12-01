@@ -19,6 +19,10 @@ export default function Hero() {
     router.push('/book-consultation');
   };
 
+  const handleViewServicesClick = () => {
+    router.push('/services');
+  };
+
   return (
     <div style={{
       minHeight: '100vh',
@@ -104,7 +108,7 @@ export default function Hero() {
               borderRadius: '50%',
               animation: 'pulse 2s ease-in-out infinite',
             }} />
-            <span>Now accepting new projects</span>
+            <span>services.setica.in · Accepting Enterprise AI &amp; Engineering Projects</span>
           </div>
         )}
 
@@ -122,7 +126,7 @@ export default function Hero() {
             color: '#f5f5f7',
             marginBottom: '0.5rem',
           }}>
-            Beautiful apps.
+            AI engineering &amp; apps.
           </span>
           <span style={{
             display: 'block',
@@ -131,7 +135,7 @@ export default function Hero() {
             WebkitTextFillColor: 'transparent',
             backgroundClip: 'text',
           }}>
-            Built for growth.
+            Deployed to scale.
           </span>
         </h1>
 
@@ -140,15 +144,15 @@ export default function Hero() {
           fontSize: 'clamp(1.1rem, 2.2vw, 1.4rem)',
           color: 'rgba(255, 255, 255, 0.7)',
           marginBottom: '3.5rem',
-          maxWidth: '680px',
+          maxWidth: '720px',
           margin: '0 auto 3.5rem',
           lineHeight: '1.6',
           fontWeight: '400',
           letterSpacing: '-0.01em',
           animation: isVisible ? 'fadeInUp 0.8s ease-out 0.2s both' : 'none',
         }}>
-          We craft exceptional mobile and web experiences for startups and small businesses. 
-          Simple, elegant, and designed to scale.
+          From AI data prep, pre/post-training, and model fine-tuning to production deployment,
+          embedded Forward Deployment Engineers, and full-stack software builds.
         </p>
 
         {/* Apple-style Buttons */}
@@ -187,7 +191,7 @@ export default function Hero() {
           </button>
 
           <button 
-            onClick={handleBookConsultationClick}
+            onClick={handleViewServicesClick}
             style={{
               padding: '14px 32px',
               fontSize: '1rem',
@@ -209,7 +213,7 @@ export default function Hero() {
               e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)';
             }}
           >
-            View our work
+            Explore AI &amp; dev services
           </button>
         </div>
 

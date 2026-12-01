@@ -23,6 +23,7 @@ export default function Footer() {
     resources: [
       { label: 'Pricing', href: '/pricing' },
       { label: 'Book Appointment', href: '/book-consultation' },
+      { label: 'Setica Platform (setica.in)', href: 'https://setica.in' },
     ],
     legal: [
       { label: 'Privacy Policy', href: '/privacy-policy' },
@@ -69,7 +70,7 @@ export default function Footer() {
               lineHeight: '1.7',
               marginBottom: '20px',
             }}>
-              Building the future with 60+ integrated solutions and premium development services.
+              Enterprise AI engineering, data prep, pre/post-training, model deployment, Forward Deployment Engineers, and full-cycle software delivery at services.setica.in.
             </p>
             
             {/* Social Links */}

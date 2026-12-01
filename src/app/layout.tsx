@@ -10,13 +10,25 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'Setica - Unified Platform for 40+ Integrated Solutions',
-  description: 'Setica delivers comprehensive product ecosystem and premium development services across healthcare, logistics, fintech, and enterprise solutions.',
-  keywords: 'Setica, product development, software services, healthcare platform, fintech, logistics, enterprise solutions',
+  metadataBase: new URL('https://services.setica.in'),
+  title: {
+    default: 'Setica Services — AI Engineering, Fine-Tuning, Deployment & App Development',
+    template: '%s | Setica Services',
+  },
+  description:
+    'Setica Services (services.setica.in) delivers enterprise AI data preparation & cleaning, pre/post-training, model fine-tuning, deployment assistance, Forward Deployment Engineers (FDE), and full-stack software development.',
+  keywords:
+    'Setica Services, services.setica.in, AI fine-tuning, AI data prep, pre-training, post-training, AI model deployment, Forward Deployment Engineer, enterprise AI services, app development',
   authors: [{ name: 'Setica' }],
+  alternates: {
+    canonical: 'https://services.setica.in',
+  },
   openGraph: {
-    title: 'Setica - Unified Platform for 40+ Integrated Solutions',
-    description: 'Explore our ecosystem of integrated solutions and premium development services.',
+    title: 'Setica Services — Enterprise AI Engineering & Development Services',
+    description:
+      'AI data prep, pre/post-training, fine-tuning, model deployment, Forward Deployment Engineers, and custom software delivery.',
+    url: 'https://services.setica.in',
+    siteName: 'Setica Services',
     type: 'website',
   },
 };

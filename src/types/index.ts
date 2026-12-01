@@ -4,7 +4,16 @@ export interface WaitlistEntry {
   name: string;
   email: string;
   company?: string;
-  interest: 'products' | 'services' | 'both' | 'partnership';
+  interest:
+    | 'ai-fine-tuning'
+    | 'pre-post-training'
+    | 'model-deployment'
+    | 'fde'
+    | 'enterprise-ai'
+    | 'products'
+    | 'services'
+    | 'both'
+    | 'partnership';
   timestamp: Date;
   createdAt?: string;
 }

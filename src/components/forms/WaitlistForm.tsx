@@ -135,9 +135,14 @@ export default function WaitlistForm() {
               transition: 'all 0.3s ease',
             }}
           >
-            <option value="products">Products (40+ Solutions)</option>
-            <option value="services">Development Services</option>
-            <option value="both">Both Products & Services</option>
+            <option value="ai-fine-tuning">AI Fine-Tuning &amp; Data Prep</option>
+            <option value="pre-post-training">Pre &amp; Post-Training Services</option>
+            <option value="model-deployment">AI Model Deployment Assistance</option>
+            <option value="fde">Forward Deployment Engineer (FDE)</option>
+            <option value="enterprise-ai">Enterprise AI Architecture</option>
+            <option value="services">App &amp; Web Development Services</option>
+            <option value="products">Products &amp; Platform</option>
+            <option value="both">Both AI &amp; Product Development</option>
             <option value="partnership">Partnership Opportunities</option>
           </select>
         </div>

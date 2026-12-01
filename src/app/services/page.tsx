@@ -4,30 +4,167 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase/firestore';
+import PricingSection from '@/components/sections/PricingSection';
+import {
+  AI_DELIVERY_PIPELINE,
+  AI_SERVICES,
+  PRODUCT_SERVICES,
+  SERVICES_SITE,
+  WHY_US_STATS,
+  type ServiceOffering,
+} from '@/data/servicesCatalog';
+
+function ServiceCard({
+  service,
+  onAction,
+}: {
+  service: ServiceOffering;
+  onAction: () => void;
+}) {
+  return (
+    <div className="service-card">
+      <div style={{ position: 'relative', zIndex: 1 }}>
+        {service.phase && (
+          <p
+            style={{
+              fontSize: '0.75rem',
+              fontWeight: '700',
+              letterSpacing: '0.08em',
+              color: '#818cf8',
+              marginBottom: '12px',
+            }}
+          >
+            {service.phase}
+          </p>
+        )}
+
+        <div
+          style={{
+            width: '68px',
+            height: '68px',
+            marginBottom: '22px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: '18px',
+            background:
+              'linear-gradient(135deg, rgba(74, 85, 255, 0.15), rgba(255, 111, 0, 0.15))',
+            backdropFilter: 'blur(10px)',
+            transition: 'all 0.4s ease',
+          }}
+          className="service-icon"
+        >
+          <i
+            className={service.icon}
+            style={{
+              fontSize: '1.85rem',
+              background: 'linear-gradient(135deg, #4A55FF, #ff6f00)',
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+              color: 'transparent',
+            }}
+          />
+        </div>
+
+        <h3
+          style={{
+            fontSize: '1.45rem',
+            marginBottom: '12px',
+            color: 'var(--text-color)',
+            fontWeight: '700',
+          }}
+        >
+          {service.title}
+        </h3>
+        <p
+          style={{
+            fontSize: '0.95rem',
+            lineHeight: '1.7',
+            color: 'var(--text-muted)',
+            marginBottom: '22px',
+          }}
+        >
+          {service.description}
+        </p>
+
+        <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 24px 0' }}>
+          {service.features.map((feature) => (
+            <li
+              key={feature}
+              style={{
+                padding: '9px 0',
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '12px',
+                fontSize: '0.9rem',
+                color: 'var(--text-muted)',
+                borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+              }}
+            >
+              <i
+                className="fas fa-check-circle"
+                style={{
+                  color: '#4A55FF',
+                  fontSize: '0.85rem',
+                  minWidth: '16px',
+                  marginTop: '4px',
+                }}
+              />
+              <span>{feature}</span>
+            </li>
+          ))}
+        </ul>
+
+        <button
+          type="button"
+          onClick={onAction}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '12px 24px',
+            background: 'rgba(74, 85, 255, 0.1)',
+            color: '#818cf8',
+            borderRadius: '12px',
+            fontWeight: '600',
+            fontSize: '0.9rem',
+            transition: 'all 0.3s ease',
+            border: '1px solid rgba(74, 85, 255, 0.25)',
+            cursor: 'pointer',
+          }}
+          className="service-cta"
+        >
+          Book Consultation <i className="fas fa-arrow-right" />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function ServicesPage() {
   const router = useRouter();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    message: ''
+    message: '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState('');
-  const [pricingTab, setPricingTab] = useState<'development' | 'maintenance'>('development');
 
   useEffect(() => {
     document.body.classList.add('loaded');
   }, []);
 
-  const handleNavigateToWaitlist = () => {
-    router.push('/join-waitlist');
+  const handleBookConsultation = () => {
+    router.push('/book-consultation');
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
   };
 
@@ -41,13 +178,14 @@ export default function ServicesPage() {
         name: formData.name,
         email: formData.email,
         message: formData.message,
+        source: SERVICES_SITE.url,
         timestamp: serverTimestamp(),
-        status: 'new'
+        status: 'new',
       });
 
       setSubmitStatus('success');
       setFormData({ name: '', email: '', message: '' });
-      
+
       setTimeout(() => {
         setSubmitStatus('');
       }, 5000);
@@ -59,320 +197,379 @@ export default function ServicesPage() {
     }
   };
 
-  const services = [
-    {
-      title: 'Mobile App Development',
-      icon: 'fas fa-mobile-alt',
-      description: 'Cross-platform mobile applications built with React Native for seamless iOS and Android experiences.',
-      features: [
-        'React Native development',
-        'Native performance optimization',
-        'Cross-platform compatibility',
-        'App Store & Play Store deployment',
-        'Push notifications & analytics'
-      ]
-    },
-    {
-      title: 'Web Development & PWA',
-      icon: 'fas fa-code',
-      description: 'Modern web applications with MERN stack, TypeScript, and Next.js optimized for performance and SEO.',
-      features: [
-        'MERN Stack (MongoDB, Express, React, Node.js)',
-        'TypeScript & Next.js',
-        'Progressive Web Apps (PWA)',
-        'ChatGPT-powered SEO ranking',
-        'Responsive & accessible design'
-      ]
-    },
-    {
-      title: 'Lead Collection & Management',
-      icon: 'fas fa-users',
-      description: 'Comprehensive lead generation systems with advanced CRM integration and automation workflows.',
-      features: [
-        'Custom lead capture forms',
-        'CRM integration & automation',
-        'Lead scoring & qualification',
-        'Email marketing automation',
-        'Analytics & conversion tracking'
-      ]
-    },
-    {
-      title: 'Multi-Platform Marketing',
-      icon: 'fas fa-bullhorn',
-      description: 'Strategic marketing campaigns across Instagram, Reddit, X (Twitter), WeChat, and LinkedIn.',
-      features: [
-        'Instagram marketing & growth',
-        'Reddit community engagement',
-        'X (Twitter) strategy & automation',
-        'LinkedIn B2B outreach',
-        'WeChat international reach',
-        'Comprehensive analytics dashboard'
-      ]
-    },
-    {
-      title: 'AI Model Fine-tuning & Chatbots',
-      icon: 'fas fa-brain',
-      description: 'Custom AI solutions including SLM/LLM fine-tuning, RAG implementation, and intelligent chatbot development.',
-      features: [
-        'Small & Large Language Model fine-tuning',
-        'External RAG (Retrieval Augmented Generation)',
-        'Custom AI chatbot development',
-        'AI agent orchestration',
-        'Domain-specific model training',
-        'ChatGPT API integration'
-      ]
-    },
-    {
-      title: 'Video Editing',
-      icon: 'fas fa-film',
-      description: 'Professional video editing services with cinematic effects, color grading, and seamless transitions for engaging content.',
-      features: [
-        'Professional video editing & cutting',
-        'Color correction & grading',
-        'Motion graphics & visual effects',
-        'Audio enhancement & sound design',
-        'Multiple format exports',
-        'Social media optimization'
-      ]
-    },
-    {
-      title: 'Animated Launch Videos',
-      icon: 'fas fa-play-circle',
-      description: 'Eye-catching animated launch videos that captivate your audience and effectively communicate your product\'s value.',
-      features: [
-        '2D & 3D animation production',
-        'Product showcase animations',
-        'Explainer videos',
-        'Custom character design',
-        'Professional voiceover integration',
-        'Brand-consistent storytelling'
-      ]
-    }
-  ];
-
-  const whyUsStats = [
-    {
-      number: '8+',
-      label: 'Projects Delivered',
-      icon: 'fas fa-check-circle',
-      description: '5 PWA websites, 2 full-stack web projects, 1 mobile app'
-    },
-    {
-      number: '6+',
-      label: 'Satisfied Clients',
-      icon: 'fas fa-users',
-      description: 'All projects delivered with 5-star ratings'
-    },
-    {
-      number: '100+',
-      label: 'Community Members',
-      icon: 'fas fa-heart',
-      description: 'Growing community of developers and businesses'
-    },
-    {
-      number: '2+',
-      label: 'Years Experience',
-      icon: 'fas fa-calendar',
-      description: 'Delivering excellence since 2022'
-    }
-  ];
-
-
-  const developmentPricing = [
-    {
-      name: 'Basic App Package',
-      price: '$499',
-      currency: 'USD',
-      description: 'Frontend Development',
-      features: [
-        'Mobile app for your users',
-        'Converting your design into working app',
-        'Connecting to external services',
-        'Smooth animations and transitions',
-        '10-30 Day Delivery',
-        'Unlimited changes until you are happy'
-      ],
-      popular: false
-    },
-    {
-      name: 'Complete Starter Package',
-      price: '$1999',
-      currency: 'USD',
-      description: 'MVP Development',
-      features: [
-        'Mobile app plus admin dashboard',
-        'Custom design for your brand',
-        'Building your apps brain (backend)',
-        '1-3 Month Delivery',
-        'App Store & Play Store publishing',
-        'Unlimited changes until you are happy'
-      ],
-      popular: true
-    },
-    {
-      name: 'Everything You Need',
-      price: '$3499',
-      currency: 'USD',
-      description: 'Full-Cycle Development',
-      features: [
-        'User app, business app & admin dashboard',
-        'Premium customized design',
-        'Complete backend built for growth',
-        '2-4 Month Delivery',
-        'Full control with admin dashboard',
-        'Unlimited changes until you are happy'
-      ],
-      popular: false
-    }
-  ];
-
-  const maintenancePricing = [
-    {
-      name: 'Essential Care Plan',
-      price: '$99',
-      currency: '/month',
-      description: 'Basic',
-      features: [
-        'Fix up to 5 bugs each week',
-        'Add 1 small feature every 2 months',
-        'Monthly app speed improvements',
-        'Email help (24-hour response)',
-        'Monthly progress summaries'
-      ],
-      popular: false
-    },
-    {
-      name: 'Most Popular Plan',
-      price: '$299',
-      currency: '/month',
-      description: 'Standard',
-      features: [
-        'Fix up to 10 bugs each week',
-        'Add 2 new features each month',
-        'Urgent help within 6 hours',
-        'Monthly security check-ups',
-        'Priority support'
-      ],
-      popular: true
-    },
-    {
-      name: 'Complete Care Package',
-      price: '$799',
-      currency: '/month',
-      description: 'Premium',
-      features: [
-        'Unlimited bug fixes anytime',
-        'Custom feature roadmap',
-        'Round-the-clock help (2-hour response)',
-        'Your own personal tech manager',
-        'Long-term app growth planning'
-      ],
-      popular: false
-    }
-  ];
-
-
   return (
     <>
       {/* Hero Section */}
-      <header style={{
-        minHeight: '70vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        position: 'relative',
-        padding: '120px 5% 80px',
-        background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%)',
-        overflow: 'hidden'
-      }} className="services-hero">
-        <div className="services-hero-content" style={{
+      <header
+        style={{
+          minHeight: '72vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          textAlign: 'center',
           position: 'relative',
-          zIndex: 2,
-          maxWidth: '900px',
-          margin: '0 auto'
-        }}>
-          <h1>Premium Development Services</h1>
+          padding: '130px 5% 80px',
+          background:
+            'linear-gradient(135deg, #0b1120 0%, #151e34 50%, #1e293b 100%)',
+          overflow: 'hidden',
+        }}
+        className="services-hero"
+      >
+        <div
+          className="services-hero-content"
+          style={{
+            position: 'relative',
+            zIndex: 2,
+            maxWidth: '940px',
+            margin: '0 auto',
+          }}
+        >
+          <span
+            style={{
+              display: 'inline-block',
+              padding: '6px 16px',
+              borderRadius: '999px',
+              border: '1px solid rgba(129, 140, 248, 0.35)',
+              background: 'rgba(74, 85, 255, 0.12)',
+              color: '#a5b4fc',
+              fontSize: '0.8rem',
+              fontWeight: '700',
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              marginBottom: '20px',
+            }}
+          >
+            services.setica.in · Enterprise AI &amp; Engineering Services
+          </span>
+          <h1>AI Engineering, Model Deployment &amp; Development Services</h1>
           <p>
-            Transform your vision into reality with our cutting-edge development and AI solutions. 
-            From mobile apps to intelligent automation, we deliver excellence.
+            From pre-training data prep and cleaning to fine-tuning, post-training alignment,
+            production model deployment, and embedded Forward Deployment Engineers—we help
+            enterprises ship reliable AI and software systems.
           </p>
+          <div
+            style={{
+              marginTop: '30px',
+              display: 'flex',
+              justifyContent: 'center',
+              gap: '14px',
+              flexWrap: 'wrap',
+            }}
+          >
+            <button
+              type="button"
+              onClick={handleBookConsultation}
+              style={{
+                padding: '14px 28px',
+                borderRadius: '12px',
+                border: 'none',
+                background: 'linear-gradient(135deg, #4A55FF, #ff6f00)',
+                color: '#fff',
+                fontWeight: '700',
+                cursor: 'pointer',
+                fontSize: '0.98rem',
+              }}
+            >
+              Book Free AI &amp; Engineering Consultation
+            </button>
+            <a
+              href="#ai-services"
+              style={{
+                padding: '14px 28px',
+                borderRadius: '12px',
+                border: '1px solid rgba(255,255,255,0.2)',
+                color: '#fff',
+                textDecoration: 'none',
+                fontWeight: '600',
+                fontSize: '0.98rem',
+              }}
+            >
+              Explore AI Services
+            </a>
+          </div>
         </div>
       </header>
 
-      {/* Why Choose Us Section */}
-      <section style={{
-        padding: '100px 5%',
-        background: 'var(--dark-bg)'
-      }}>
-        <div style={{
-          textAlign: 'center',
-          marginBottom: '60px'
-        }}>
-          <h2 style={{
-            fontSize: 'clamp(2rem, 4vw, 3rem)',
-            marginBottom: '20px',
-            color: 'var(--text-color)'
-          }}>
-            Why Choose Setica?
+      {/* Enterprise AI Delivery Pipeline */}
+      <section
+        style={{
+          padding: '85px 5%',
+          background: '#080b12',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+        }}
+      >
+        <div style={{ maxWidth: '1300px', margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: '50px' }}>
+            <h2
+              style={{
+                fontSize: 'clamp(1.8rem, 3.5vw, 2.75rem)',
+                marginBottom: '14px',
+                color: 'var(--text-color)',
+              }}
+            >
+              How We Deliver Enterprise AI
+            </h2>
+            <p
+              style={{
+                fontSize: '1.08rem',
+                color: 'var(--text-muted)',
+                maxWidth: '740px',
+                margin: '0 auto',
+              }}
+            >
+              A disciplined four-stage lifecycle taking your data from raw files to
+              quantized, evaluated, and embedded production AI systems.
+            </p>
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+              gap: '24px',
+            }}
+          >
+            {AI_DELIVERY_PIPELINE.map((item) => (
+              <div
+                key={item.step}
+                style={{
+                  padding: '28px',
+                  borderRadius: '18px',
+                  background: 'rgba(255, 255, 255, 0.03)',
+                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: '0.85rem',
+                    fontWeight: '800',
+                    color: '#818cf8',
+                    letterSpacing: '0.08em',
+                  }}
+                >
+                  STEP {item.step}
+                </span>
+                <h3
+                  style={{
+                    fontSize: '1.25rem',
+                    fontWeight: '700',
+                    color: '#fff',
+                    marginTop: '10px',
+                    marginBottom: '10px',
+                  }}
+                >
+                  {item.title}
+                </h3>
+                <p
+                  style={{
+                    fontSize: '0.92rem',
+                    color: 'var(--text-muted)',
+                    lineHeight: '1.6',
+                  }}
+                >
+                  {item.summary}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* AI Engineering & Enterprise Services */}
+      <section
+        id="ai-services"
+        style={{
+          padding: '100px 5%',
+          background:
+            'linear-gradient(to bottom, var(--dark-bg), var(--dark-card))',
+        }}
+      >
+        <div style={{ textAlign: 'center', marginBottom: '56px' }}>
+          <h2
+            style={{
+              fontSize: 'clamp(2rem, 4vw, 3rem)',
+              marginBottom: '16px',
+              color: 'var(--text-color)',
+            }}
+          >
+            AI Engineering &amp; Enterprise Services
           </h2>
-          <p style={{
-            fontSize: '1.2rem',
-            color: 'var(--text-muted)',
-            maxWidth: '700px',
-            margin: '0 auto'
-          }}>
-            Proven track record of delivering exceptional digital solutions
+          <p
+            style={{
+              fontSize: '1.1rem',
+              color: 'var(--text-muted)',
+              maxWidth: '760px',
+              margin: '0 auto',
+            }}
+          >
+            Specialized teams for data preparation, pre/post-training, fine-tuning,
+            production deployment, and embedded Forward Deployment Engineers.
           </p>
         </div>
 
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-          gap: '40px',
-          maxWidth: '1200px',
-          margin: '0 auto'
-        }}>
-          {whyUsStats.map((stat, index) => (
-            <div key={index} style={{
-              textAlign: 'center',
-              padding: '40px 30px',
-              background: 'rgba(255, 255, 255, 0.03)',
-              backdropFilter: 'blur(10px)',
-              borderRadius: '20px',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              transition: 'all 0.3s ease'
-            }} className="stat-card">
-              <i className={stat.icon} style={{
-                fontSize: '3rem',
-                background: 'linear-gradient(135deg, #4A55FF, #ff6f00)',
-                WebkitBackgroundClip: 'text',
-                backgroundClip: 'text',
-                color: 'transparent',
-                marginBottom: '20px',
-                display: 'block'
-              }}></i>
-              <h3 style={{
-                fontSize: '3rem',
-                fontWeight: '800',
-                color: 'var(--text-color)',
-                marginBottom: '10px'
-              }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
+            gap: '34px',
+            maxWidth: '1400px',
+            margin: '0 auto',
+          }}
+          className="services-grid"
+        >
+          {AI_SERVICES.map((service) => (
+            <ServiceCard
+              key={service.id}
+              service={service}
+              onAction={handleBookConsultation}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* Software & Digital Product Services */}
+      <section
+        id="product-services"
+        style={{
+          padding: '90px 5%',
+          background:
+            'linear-gradient(to bottom, var(--dark-card), var(--dark-bg))',
+        }}
+      >
+        <div style={{ textAlign: 'center', marginBottom: '56px' }}>
+          <h2
+            style={{
+              fontSize: 'clamp(2rem, 4vw, 3rem)',
+              marginBottom: '16px',
+              color: 'var(--text-color)',
+            }}
+          >
+            App, Web &amp; Growth Engineering Services
+          </h2>
+          <p
+            style={{
+              fontSize: '1.1rem',
+              color: 'var(--text-muted)',
+              maxWidth: '700px',
+              margin: '0 auto',
+            }}
+          >
+            Full-cycle product development, automation, and launch media to bring
+            your AI or software product to market.
+          </p>
+        </div>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
+            gap: '34px',
+            maxWidth: '1400px',
+            margin: '0 auto',
+          }}
+          className="services-grid"
+        >
+          {PRODUCT_SERVICES.map((service) => (
+            <ServiceCard
+              key={service.id}
+              service={service}
+              onAction={handleBookConsultation}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* Why Choose Us Section */}
+      <section
+        style={{
+          padding: '90px 5%',
+          background: 'var(--dark-bg)',
+        }}
+      >
+        <div style={{ textAlign: 'center', marginBottom: '56px' }}>
+          <h2
+            style={{
+              fontSize: 'clamp(2rem, 4vw, 3rem)',
+              marginBottom: '16px',
+              color: 'var(--text-color)',
+            }}
+          >
+            Why Choose Setica Services?
+          </h2>
+          <p
+            style={{
+              fontSize: '1.15rem',
+              color: 'var(--text-muted)',
+              maxWidth: '700px',
+              margin: '0 auto',
+            }}
+          >
+            Proven track record shipping production software and applied AI systems.
+          </p>
+        </div>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+            gap: '32px',
+            maxWidth: '1200px',
+            margin: '0 auto',
+          }}
+        >
+          {WHY_US_STATS.map((stat) => (
+            <div
+              key={stat.label}
+              style={{
+                textAlign: 'center',
+                padding: '38px 26px',
+                background: 'rgba(255, 255, 255, 0.03)',
+                backdropFilter: 'blur(10px)',
+                borderRadius: '20px',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                transition: 'all 0.3s ease',
+              }}
+              className="stat-card"
+            >
+              <i
+                className={stat.icon}
+                style={{
+                  fontSize: '2.75rem',
+                  background: 'linear-gradient(135deg, #4A55FF, #ff6f00)',
+                  WebkitBackgroundClip: 'text',
+                  backgroundClip: 'text',
+                  color: 'transparent',
+                  marginBottom: '18px',
+                  display: 'block',
+                }}
+              />
+              <h3
+                style={{
+                  fontSize: '2.75rem',
+                  fontWeight: '800',
+                  color: 'var(--text-color)',
+                  marginBottom: '8px',
+                }}
+              >
                 {stat.number}
               </h3>
-              <p style={{
-                fontSize: '1.2rem',
-                fontWeight: '600',
-                color: '#4A55FF',
-                marginBottom: '15px'
-              }}>
+              <p
+                style={{
+                  fontSize: '1.15rem',
+                  fontWeight: '600',
+                  color: '#818cf8',
+                  marginBottom: '12px',
+                }}
+              >
                 {stat.label}
               </p>
-              <p style={{
-                fontSize: '0.9rem',
-                color: 'var(--text-muted)',
-                lineHeight: '1.6'
-              }}>
+              <p
+                style={{
+                  fontSize: '0.9rem',
+                  color: 'var(--text-muted)',
+                  lineHeight: '1.6',
+                }}
+              >
                 {stat.description}
               </p>
             </div>
@@ -380,358 +577,65 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      {/* Services Section */}
-      <section style={{
-        padding: '100px 5%',
-        background: 'linear-gradient(to bottom, var(--dark-card), var(--dark-bg))'
-      }}>
-        <div style={{
-          textAlign: 'center',
-          marginBottom: '60px'
-        }}>
-          <h2 style={{
-            fontSize: 'clamp(2rem, 4vw, 3rem)',
-            marginBottom: '20px',
-            color: 'var(--text-color)'
-          }}>
-            Our Services
-          </h2>
-        </div>
-
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
-          gap: '40px',
-          maxWidth: '1400px',
-          margin: '0 auto'
-        }} className="services-grid">
-          {services.map((service, index) => (
-            <div key={index} className="service-card">
-              <div style={{ position: 'relative', zIndex: 1 }}>
-                <div style={{
-                  width: '70px',
-                  height: '70px',
-                  marginBottom: '25px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderRadius: '18px',
-                  background: 'linear-gradient(135deg, rgba(74, 85, 255, 0.15), rgba(255, 111, 0, 0.15))',
-                  backdropFilter: 'blur(10px)',
-                  transition: 'all 0.4s ease'
-                }} className="service-icon">
-                  <i className={service.icon} style={{
-                    fontSize: '2rem',
-                    background: 'linear-gradient(135deg, #4A55FF, #ff6f00)',
-                    WebkitBackgroundClip: 'text',
-                    backgroundClip: 'text',
-                    color: 'transparent'
-                  }}></i>
-                </div>
-                <h3 style={{
-                  fontSize: '1.5rem',
-                  marginBottom: '15px',
-                  color: 'var(--text-color)',
-                  fontWeight: '700'
-                }}>{service.title}</h3>
-                <p style={{
-                  fontSize: '0.95rem',
-                  lineHeight: '1.7',
-                  color: 'var(--text-muted)',
-                  marginBottom: '25px'
-                }}>{service.description}</p>
-                <ul style={{
-                  listStyle: 'none',
-                  padding: 0,
-                  margin: '0 0 25px 0'
-                }}>
-                  {service.features.map((feature, fIndex) => (
-                    <li key={fIndex} style={{
-                      padding: '10px 0',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '12px',
-                      fontSize: '0.9rem',
-                      color: 'var(--text-muted)',
-                      borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
-                      transition: 'all 0.3s ease'
-                    }}>
-                      <i className="fas fa-check-circle" style={{
-                        color: '#4A55FF',
-                        fontSize: '0.8rem',
-                        minWidth: '16px'
-                      }}></i>
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-                <button 
-                  onClick={handleNavigateToWaitlist}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: '12px 24px',
-                    background: 'rgba(74, 85, 255, 0.1)',
-                    color: '#4A55FF',
-                    borderRadius: '12px',
-                    fontWeight: '600',
-                    fontSize: '0.9rem',
-                    transition: 'all 0.3s ease',
-                    border: '1px solid rgba(74, 85, 255, 0.2)',
-                    cursor: 'pointer'
-                  }}
-                  className="service-cta"
-                >
-                  Get Started <i className="fas fa-arrow-right"></i>
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Pricing Section */}
-      <section style={{
-        padding: '100px 5%',
-        background: 'linear-gradient(to bottom, var(--dark-card), var(--dark-bg))'
-      }}>
-        <div style={{
-          textAlign: 'center',
-          marginBottom: '60px'
-        }}>
-          <h2 style={{
-            fontSize: 'clamp(2rem, 4vw, 3rem)',
-            marginBottom: '20px',
-            color: 'var(--text-color)'
-          }}>
-            Transparent Pricing
-          </h2>
-          <p style={{
-            fontSize: '1.2rem',
-            color: 'var(--text-muted)',
-            maxWidth: '700px',
-            margin: '0 auto 40px'
-          }}>
-            No hidden fees, clear deliverables
-          </p>
-
-          {/* Pricing Toggle */}
-          <div style={{
-            maxWidth: '400px',
-            margin: '0 auto',
-            display: 'flex',
-            background: 'rgba(255, 255, 255, 0.05)',
-            borderRadius: '16px',
-            padding: '6px',
-            border: '1px solid rgba(255, 255, 255, 0.1)'
-          }}>
-            <button
-              onClick={() => setPricingTab('development')}
-              style={{
-                flex: 1,
-                padding: '14px 24px',
-                borderRadius: '12px',
-                border: 'none',
-                background: pricingTab === 'development' 
-                  ? 'linear-gradient(135deg, #4A55FF, #ff6f00)' 
-                  : 'transparent',
-                color: 'white',
-                fontWeight: '600',
-                cursor: 'pointer',
-                transition: 'all 0.3s ease'
-              }}
-            >
-              Development
-            </button>
-            <button
-              onClick={() => setPricingTab('maintenance')}
-              style={{
-                flex: 1,
-                padding: '14px 24px',
-                borderRadius: '12px',
-                border: 'none',
-                background: pricingTab === 'maintenance' 
-                  ? 'linear-gradient(135deg, #4A55FF, #ff6f00)' 
-                  : 'transparent',
-                color: 'white',
-                fontWeight: '600',
-                cursor: 'pointer',
-                transition: 'all 0.3s ease'
-              }}
-            >
-              Maintenance
-            </button>
-          </div>
-        </div>
-
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: '40px',
-          maxWidth: '1400px',
-          margin: '0 auto'
-        }}>
-          {(pricingTab === 'development' ? developmentPricing : maintenancePricing).map((pkg, index) => (
-            <div key={index} style={{
-              position: 'relative',
-              padding: '40px 30px',
-              background: pkg.popular 
-                ? 'linear-gradient(135deg, rgba(74, 85, 255, 0.1), rgba(255, 111, 0, 0.1))' 
-                : 'rgba(255, 255, 255, 0.03)',
-              backdropFilter: 'blur(10px)',
-              borderRadius: '24px',
-              border: pkg.popular 
-                ? '2px solid rgba(74, 85, 255, 0.5)' 
-                : '1px solid rgba(255, 255, 255, 0.08)',
-              transition: 'all 0.4s ease'
-            }} className="pricing-card">
-              {pkg.popular && (
-                <div style={{
-                  position: 'absolute',
-                  top: '-15px',
-                  right: '30px',
-                  padding: '8px 20px',
-                  background: 'linear-gradient(135deg, #4A55FF, #ff6f00)',
-                  borderRadius: '20px',
-                  color: 'white',
-                  fontWeight: '700',
-                  fontSize: '0.85rem',
-                  boxShadow: '0 5px 20px rgba(74, 85, 255, 0.4)'
-                }}>
-                  {pricingTab === 'maintenance' ? 'MOST POPULAR' : 'RECOMMENDED'}
-                </div>
-              )}
-
-              <p style={{
-                fontSize: '0.9rem',
-                color: 'var(--text-muted)',
-                textTransform: 'uppercase',
-                fontWeight: '600',
-                marginBottom: '8px'
-              }}>
-                {pkg.description}
-              </p>
-              <h3 style={{
-                fontSize: '1.5rem',
-                color: 'var(--text-color)',
-                fontWeight: '700',
-                marginBottom: '20px'
-              }}>
-                {pkg.name}
-              </h3>
-
-              <div style={{ marginBottom: '30px' }}>
-                <span style={{
-                  fontSize: '3rem',
-                  fontWeight: '800',
-                  background: 'linear-gradient(135deg, #4A55FF, #ff6f00)',
-                  WebkitBackgroundClip: 'text',
-                  backgroundClip: 'text',
-                  color: 'transparent'
-                }}>
-                  {pkg.price}
-                </span>
-                <span style={{
-                  fontSize: '1.1rem',
-                  color: 'var(--text-muted)',
-                  marginLeft: '8px'
-                }}>
-                  {pkg.currency}
-                </span>
-              </div>
-
-              <ul style={{
-                listStyle: 'none',
-                padding: 0,
-                margin: '0 0 30px 0'
-              }}>
-                {pkg.features.map((feature, fIndex) => (
-                  <li key={fIndex} style={{
-                    padding: '12px 0',
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: '12px',
-                    fontSize: '0.95rem',
-                    color: 'var(--text-muted)',
-                    borderBottom: '1px solid rgba(255, 255, 255, 0.05)'
-                  }}>
-                    <i className="fas fa-check-circle" style={{
-                      color: '#4A55FF',
-                      fontSize: '1rem',
-                      minWidth: '20px',
-                      marginTop: '2px'
-                    }}></i>
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <button
-                onClick={handleNavigateToWaitlist}
-                style={{
-                  width: '100%',
-                  padding: '16px 32px',
-                  background: pkg.popular 
-                    ? 'linear-gradient(135deg, #4A55FF, #ff6f00)' 
-                    : 'rgba(74, 85, 255, 0.1)',
-                  color: pkg.popular ? 'white' : '#4A55FF',
-                  border: pkg.popular ? 'none' : '1px solid rgba(74, 85, 255, 0.3)',
-                  borderRadius: '14px',
-                  fontWeight: '700',
-                  fontSize: '1.05rem',
-                  cursor: 'pointer',
-                  transition: 'all 0.3s ease'
-                }}
-                className="pricing-cta"
-              >
-                {pricingTab === 'development' ? 'Start Your Project' : 'Get Started'}
-              </button>
-            </div>
-          ))}
-        </div>
-      </section>
+      {/* Shared Pricing Section */}
+      <PricingSection defaultTab="ai" showCurrencySelector={false} />
 
       {/* CTA Section with Contact Form */}
-      <section style={{
-        padding: '80px 5%',
-        background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
-        position: 'relative'
-      }}>
-        <div style={{
-          maxWidth: '800px',
-          margin: '0 auto',
-          textAlign: 'center'
-        }}>
-          <h2 style={{
-            fontSize: 'clamp(2rem, 4vw, 3rem)',
-            marginBottom: '1rem',
-            color: 'var(--text-color)'
-          }}>Ready to Build Something Amazing?</h2>
-          <p style={{
-            fontSize: '1.2rem',
-            color: 'var(--text-muted)',
-            marginBottom: '3rem'
-          }}>
-            Let&apos;s discuss your project and create exceptional digital experiences together.
+      <section
+        style={{
+          padding: '80px 5%',
+          background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
+          position: 'relative',
+        }}
+      >
+        <div
+          style={{
+            maxWidth: '800px',
+            margin: '0 auto',
+            textAlign: 'center',
+          }}
+        >
+          <h2
+            style={{
+              fontSize: 'clamp(2rem, 4vw, 3rem)',
+              marginBottom: '1rem',
+              color: 'var(--text-color)',
+            }}
+          >
+            Ready to Deploy AI &amp; Software That Scales?
+          </h2>
+          <p
+            style={{
+              fontSize: '1.15rem',
+              color: 'var(--text-muted)',
+              marginBottom: '2.5rem',
+            }}
+          >
+            Tell us about your dataset, model deployment goals, Forward Deployment Engineer
+            needs, or product build.
           </p>
 
-          <form onSubmit={handleSubmit} style={{
-            background: 'rgba(255, 255, 255, 0.03)',
-            backdropFilter: 'blur(10px)',
-            padding: '40px',
-            borderRadius: '20px',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-            textAlign: 'left'
-          }}>
-            <div style={{ marginBottom: '25px' }}>
-              <label style={{
-                display: 'block',
-                marginBottom: '8px',
-                color: 'var(--text-color)',
-                fontWeight: '600',
-                fontSize: '0.95rem'
-              }}>
+          <form
+            onSubmit={handleSubmit}
+            style={{
+              background: 'rgba(255, 255, 255, 0.03)',
+              backdropFilter: 'blur(10px)',
+              padding: '40px',
+              borderRadius: '20px',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              textAlign: 'left',
+            }}
+          >
+            <div style={{ marginBottom: '22px' }}>
+              <label
+                style={{
+                  display: 'block',
+                  marginBottom: '8px',
+                  color: 'var(--text-color)',
+                  fontWeight: '600',
+                  fontSize: '0.95rem',
+                }}
+              >
                 Name *
               </label>
               <input
@@ -748,22 +652,21 @@ export default function ServicesPage() {
                   borderRadius: '12px',
                   color: 'var(--text-color)',
                   fontSize: '1rem',
-                  transition: 'all 0.3s ease',
-                  outline: 'none'
+                  outline: 'none',
                 }}
-                onFocus={(e) => e.target.style.borderColor = '#4A55FF'}
-                onBlur={(e) => e.target.style.borderColor = 'rgba(255, 255, 255, 0.1)'}
               />
             </div>
 
-            <div style={{ marginBottom: '25px' }}>
-              <label style={{
-                display: 'block',
-                marginBottom: '8px',
-                color: 'var(--text-color)',
-                fontWeight: '600',
-                fontSize: '0.95rem'
-              }}>
+            <div style={{ marginBottom: '22px' }}>
+              <label
+                style={{
+                  display: 'block',
+                  marginBottom: '8px',
+                  color: 'var(--text-color)',
+                  fontWeight: '600',
+                  fontSize: '0.95rem',
+                }}
+              >
                 Email *
               </label>
               <input
@@ -780,23 +683,22 @@ export default function ServicesPage() {
                   borderRadius: '12px',
                   color: 'var(--text-color)',
                   fontSize: '1rem',
-                  transition: 'all 0.3s ease',
-                  outline: 'none'
+                  outline: 'none',
                 }}
-                onFocus={(e) => e.target.style.borderColor = '#4A55FF'}
-                onBlur={(e) => e.target.style.borderColor = 'rgba(255, 255, 255, 0.1)'}
               />
             </div>
 
-            <div style={{ marginBottom: '30px' }}>
-              <label style={{
-                display: 'block',
-                marginBottom: '8px',
-                color: 'var(--text-color)',
-                fontWeight: '600',
-                fontSize: '0.95rem'
-              }}>
-                Message *
+            <div style={{ marginBottom: '28px' }}>
+              <label
+                style={{
+                  display: 'block',
+                  marginBottom: '8px',
+                  color: 'var(--text-color)',
+                  fontWeight: '600',
+                  fontSize: '0.95rem',
+                }}
+              >
+                Project / AI Service Scope *
               </label>
               <textarea
                 name="message"
@@ -804,6 +706,7 @@ export default function ServicesPage() {
                 onChange={handleInputChange}
                 required
                 rows={5}
+                placeholder="Share details on data prep, fine-tuning, pre/post-training, model deployment, FDE needs, or app build..."
                 style={{
                   width: '100%',
                   padding: '14px 18px',
@@ -812,13 +715,10 @@ export default function ServicesPage() {
                   borderRadius: '12px',
                   color: 'var(--text-color)',
                   fontSize: '1rem',
-                  transition: 'all 0.3s ease',
                   outline: 'none',
                   resize: 'vertical',
-                  fontFamily: 'inherit'
+                  fontFamily: 'inherit',
                 }}
-                onFocus={(e) => e.target.style.borderColor = '#4A55FF'}
-                onBlur={(e) => e.target.style.borderColor = 'rgba(255, 255, 255, 0.1)'}
               />
             </div>
 
@@ -828,68 +728,73 @@ export default function ServicesPage() {
               style={{
                 width: '100%',
                 padding: '16px 40px',
-                background: isSubmitting 
-                  ? 'rgba(74, 85, 255, 0.5)' 
+                background: isSubmitting
+                  ? 'rgba(74, 85, 255, 0.5)'
                   : 'linear-gradient(135deg, #4A55FF, #ff6f00)',
                 color: 'white',
                 border: 'none',
                 borderRadius: '12px',
                 fontWeight: '700',
-                fontSize: '1.1rem',
+                fontSize: '1.05rem',
                 cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                transition: 'all 0.3s ease'
               }}
               className="submit-btn"
             >
-              {isSubmitting ? 'SENDING...' : 'SEND MESSAGE →'}
+              {isSubmitting ? 'SENDING...' : 'SEND INQUIRY →'}
             </button>
 
             {submitStatus === 'success' && (
-              <div style={{
-                marginTop: '20px',
-                padding: '15px',
-                background: 'rgba(34, 197, 94, 0.1)',
-                border: '1px solid rgba(34, 197, 94, 0.3)',
-                borderRadius: '12px',
-                color: '#22c55e',
-                textAlign: 'center',
-                fontWeight: '600'
-              }}>
-                ✓ Message sent successfully! We&apos;ll get back to you soon.
+              <div
+                style={{
+                  marginTop: '20px',
+                  padding: '15px',
+                  background: 'rgba(34, 197, 94, 0.1)',
+                  border: '1px solid rgba(34, 197, 94, 0.3)',
+                  borderRadius: '12px',
+                  color: '#22c55e',
+                  textAlign: 'center',
+                  fontWeight: '600',
+                }}
+              >
+                ✓ Message sent successfully! We&apos;ll get back to you within 24 hours.
               </div>
             )}
 
             {submitStatus === 'error' && (
-              <div style={{
-                marginTop: '20px',
-                padding: '15px',
-                background: 'rgba(239, 68, 68, 0.1)',
-                border: '1px solid rgba(239, 68, 68, 0.3)',
-                borderRadius: '12px',
-                color: '#ef4444',
-                textAlign: 'center',
-                fontWeight: '600'
-              }}>
+              <div
+                style={{
+                  marginTop: '20px',
+                  padding: '15px',
+                  background: 'rgba(239, 68, 68, 0.1)',
+                  border: '1px solid rgba(239, 68, 68, 0.3)',
+                  borderRadius: '12px',
+                  color: '#ef4444',
+                  textAlign: 'center',
+                  fontWeight: '600',
+                }}
+              >
                 ✕ Something went wrong. Please try again or email us directly.
               </div>
             )}
           </form>
 
-          <p style={{
-            marginTop: '25px',
-            color: 'var(--text-muted)',
-            fontSize: '0.9rem'
-          }}>
+          <p
+            style={{
+              marginTop: '25px',
+              color: 'var(--text-muted)',
+              fontSize: '0.9rem',
+            }}
+          >
             Or email us directly at{' '}
-            <a 
-              href="mailto:lingamvamshikrishnareddy@gmail.com"
+            <a
+              href={`mailto:${SERVICES_SITE.email}`}
               style={{
-                color: '#4A55FF',
+                color: '#818cf8',
                 textDecoration: 'none',
-                fontWeight: '600'
+                fontWeight: '600',
               }}
             >
-              lingamvamshikrishnareddy@gmail.com
+              {SERVICES_SITE.email}
             </a>
           </p>
         </div>
@@ -897,37 +802,23 @@ export default function ServicesPage() {
 
       <style jsx>{`
         .stat-card:hover {
-          transform: translateY(-10px);
-          box-shadow: 0 20px 60px rgba(74, 85, 255, 0.3);
+          transform: translateY(-8px);
+          box-shadow: 0 20px 60px rgba(74, 85, 255, 0.25);
           border-color: rgba(74, 85, 255, 0.3);
         }
-
         .service-cta:hover {
           background: rgba(74, 85, 255, 0.2) !important;
-          border-color: rgba(74, 85, 255, 0.4) !important;
-          transform: translateX(5px);
-          box-shadow: 0 5px 20px rgba(74, 85, 255, 0.3);
+          border-color: rgba(74, 85, 255, 0.45) !important;
+          transform: translateX(4px);
         }
-
-        .pricing-card:hover {
-          transform: translateY(-10px);
-          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-        }
-
-        .pricing-cta:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 10px 30px rgba(74, 85, 255, 0.4);
-        }
-
         .submit-btn:hover:not(:disabled) {
           transform: translateY(-2px);
           box-shadow: 0 10px 30px rgba(74, 85, 255, 0.4);
         }
-
         @media (max-width: 768px) {
           .services-grid {
             grid-template-columns: 1fr !important;
-            gap: 30px !important;
+            gap: 26px !important;
           }
         }
       `}</style>
